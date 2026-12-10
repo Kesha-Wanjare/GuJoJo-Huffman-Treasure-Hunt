@@ -119,10 +119,10 @@ string solveStep3()  {
     int i, j, k, l, qr;
     for(qr = 0; qr < file.size(); qr++){
         if(s[qr] == '\n'){
-          break;
+            break;
         }
-    }enters = 0;
-    for(i = qr; i < file.size(); i++){
+    }int enters = 0;
+    for(i = qr + 1; i < file.size(); i++){
         if(s[i] == '\n'){
             enters += 1;
         }if(enters == 1){
@@ -137,7 +137,6 @@ string solveStep3()  {
         if(s[j] == '\n'){
             lastseen = '\n';
             v.emplace(second, stoi(first));
-            cout << second << " " << first << '\n';
             first = "";
             second = "";
             if(j + 1 < file.size()){
@@ -147,30 +146,27 @@ string solveStep3()  {
             }
         }else if(s[j] == ' '){
             lastseen = ' ';
-        }else if(lastseen == '\n' && s[j] != lastseen){
+        }else if(lastseen == '\n'){
             first += s[j];
-        }else if(lastseen == ' ' && s[j] != lastseen){
+        }else if(lastseen == ' '){
             second += s[j];
         }
     }for(k = j + 1; k < file.size(); k++){
         if(s[k] == '\n'){
             break;
         }
-    }int spaces = 0;
+    }
     for( l = k + 1; l < s.size(); l++){
         if(s[l] != '\n' && s[l] != ' '){
             message += s[l];
         }else if(s[l] == '\n'){
             continue;
         }else if(s[l] == ' '){
-            spaces += 1;
-        }if(spaces > 1){
             break;
         }
     }
     string temp = "";
     string output = "";
-    cout << message << '\n';
     for(int y = 0; y < message.size(); y++){
         temp += message[y];
         if(v.find(temp) != v.end()){
