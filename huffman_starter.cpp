@@ -54,9 +54,37 @@ string onlyBits(const string& s) { string b; for (char c : s) if (c == '0' || c 
 // (see "Your answer" in the handout). Reuse your earlier helpers - later steps
 // are built from earlier ones. Be ready to explain WHY you chose each structure.
 
-string solveStep1()  { /* s1_text.txt            */ return ""; }
+bool solving(pair<int, char>a,pair<int,char>b){
+    if(a.first==b.first){
+        return a.second<b.second;
+    }
+    return a.first>b.first;
+}
+string solveStep1()  { /* s1_text.txt            */ 
+
+    string line=readFile( "s1_text.txt");
+    map<char,int> m;
+    for(char c:line){
+        m[c]++;
+    }
+    vector<pair<int,char>>nums;
+    for (auto x : m){
+        nums.emplace_back(x.second,x.first);
+       
+    }
+    sort(nums.begin(),nums.end(),solving);
+    
+
+    string ans="";
+    for(auto p:nums){
+        ans=ans+p.second;
+    }
+   return ans; 
+}
 string solveStep2()  { /* s2_table.txt           */ return ""; }
 string solveStep3()  { /* clue1_codebook.txt     */ return ""; }
+
+
 string solveStep4()  { /* s4_queue.txt           */ return ""; }
 string solveStep5()  { /* s5_freq.txt            */ return ""; }
 string solveStep6()  { /* clue2_frequency_scroll.txt (in clue2.zip) */ return ""; }
