@@ -54,9 +54,131 @@ string onlyBits(const string& s) { string b; for (char c : s) if (c == '0' || c 
 // (see "Your answer" in the handout). Reuse your earlier helpers - later steps
 // are built from earlier ones. Be ready to explain WHY you chose each structure.
 
-string solveStep1()  { /* s1_text.txt            */ return ""; }
-string solveStep2()  { /* s2_table.txt           */ return ""; }
-string solveStep3()  { /* clue1_codebook.txt     */ return ""; }
+string solveStep1()  {
+     /* s1_text.txt            */ return ""; }
+
+
+string solveStep2()  {
+    int i,j,k,l;  
+    string file  = readFile("s2_table.txt");
+    string s = file;
+    for(i = 0; i < file.size(); i++){
+        if(s[i] == '\n'){
+            break;
+        }
+    }string first = "";
+    string second = "";
+    string message = "";
+    char lastseen = '\n';
+    unordered_map<string, int> v;
+    for(j = i + 1; j < file.size(); j++){
+        if(s[j] == '\n'){
+            lastseen = '\n';
+            v.emplace(second, stoi(first));
+            first = "";
+            second = "";
+            if(j + 1 < file.size()){
+                if(s[j + 1] == '#'){
+                    break;
+                }
+            }
+        }else if(s[j] == ' '){
+            lastseen = ' ';
+        }else if(lastseen == '\n'){
+            first += s[j];
+        }else if(lastseen == ' '){
+            second += s[j];
+        }
+    }for(k = j + 1; k < file.size(); k++){
+        if(s[k] == '\n'){
+            break;
+        }
+    }for( l = k + 1; l < s.size(); l++){
+        if(s[l] != '\n'){
+            message += s[l];
+        }else{
+            break;
+        }
+    }
+    string temp = "";
+    string output = "";
+    for(int y = 0; y < message.size(); y++){
+        temp += message[y];
+        if(v.find(temp) != v.end()){
+            output += char(v[temp]);
+            temp = "";
+        }
+    }return output;
+}
+
+
+
+string solveStep3()  {
+    string file = readFile("clue1_codebook.txt");
+    string s = file;
+    int i, j, k, l, qr;
+    for(qr = 0; qr < file.size(); qr++){
+        if(s[qr] == '\n'){
+          break;
+        }
+    }enters = 0;
+    for(i = qr; i < file.size(); i++){
+        if(s[i] == '\n'){
+            enters += 1;
+        }if(enters == 1){
+            break;
+        }
+    }char lastseen = '\n';
+    string first = "";
+    string second = "";
+    string message = "";
+    unordered_map<string, int> v;
+    for(j = i + 1; j < file.size(); j++){
+        if(s[j] == '\n'){
+            lastseen = '\n';
+            v.emplace(second, stoi(first));
+            cout << second << " " << first << '\n';
+            first = "";
+            second = "";
+            if(j + 1 < file.size()){
+                if(s[j + 1] == '#'){
+                    break;
+                }
+            }
+        }else if(s[j] == ' '){
+            lastseen = ' ';
+        }else if(lastseen == '\n' && s[j] != lastseen){
+            first += s[j];
+        }else if(lastseen == ' ' && s[j] != lastseen){
+            second += s[j];
+        }
+    }for(k = j + 1; k < file.size(); k++){
+        if(s[k] == '\n'){
+            break;
+        }
+    }int spaces = 0;
+    for( l = k + 1; l < s.size(); l++){
+        if(s[l] != '\n' && s[l] != ' '){
+            message += s[l];
+        }else if(s[l] == '\n'){
+            continue;
+        }else if(s[l] == ' '){
+            spaces += 1;
+        }if(spaces > 1){
+            break;
+        }
+    }
+    string temp = "";
+    string output = "";
+    cout << message << '\n';
+    for(int y = 0; y < message.size(); y++){
+        temp += message[y];
+        if(v.find(temp) != v.end()){
+            output += char(v[temp]);
+            temp = "";
+        }
+    }return output; 
+}
 string solveStep4()  { /* s4_queue.txt           */ return ""; }
 string solveStep5()  { /* s5_freq.txt            */ return ""; }
 string solveStep6()  { /* clue2_frequency_scroll.txt (in clue2.zip) */ return ""; }
