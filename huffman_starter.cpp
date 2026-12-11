@@ -54,6 +54,7 @@ string onlyBits(const string& s) { string b; for (char c : s) if (c == '0' || c 
 // (see "Your answer" in the handout). Reuse your earlier helpers - later steps
 // are built from earlier ones. Be ready to explain WHY you chose each structure.
 
+
 bool solving(pair<int, char>a,pair<int,char>b){
     if(a.first==b.first){
         return a.second<b.second;
@@ -80,9 +81,125 @@ string solveStep1()  { /* s1_text.txt            */
     }
    return ans; 
 }
-string solveStep2()  { /* s2_table.txt           */ return ""; }
-string solveStep3()  { /* clue1_codebook.txt     */ return ""; }
 
+
+string solveStep2()  {
+    int i,j,k,l;  
+    string file  = readFile("s2_table.txt");
+    string s = file;
+    for(i = 0; i < file.size(); i++){
+        if(s[i] == '\n'){
+            break;
+        }
+    }string first = "";
+    string second = "";
+    string message = "";
+    char lastseen = '\n';
+    unordered_map<string, int> v;
+    for(j = i + 1; j < file.size(); j++){
+        if(s[j] == '\n'){
+            lastseen = '\n';
+            v.emplace(second, stoi(first));
+            first = "";
+            second = "";
+            if(j + 1 < file.size()){
+                if(s[j + 1] == '#'){
+                    break;
+                }
+            }
+        }else if(s[j] == ' '){
+            lastseen = ' ';
+        }else if(lastseen == '\n'){
+            first += s[j];
+        }else if(lastseen == ' '){
+            second += s[j];
+        }
+    }for(k = j + 1; k < file.size(); k++){
+        if(s[k] == '\n'){
+            break;
+        }
+    }for( l = k + 1; l < s.size(); l++){
+        if(s[l] != '\n'){
+            message += s[l];
+        }else{
+            break;
+        }
+    }
+    string temp = "";
+    string output = "";
+    for(int y = 0; y < message.size(); y++){
+        temp += message[y];
+        if(v.find(temp) != v.end()){
+            output += char(v[temp]);
+            temp = "";
+        }
+    }return output;
+}
+
+
+
+string solveStep3()  {
+    string file = readFile("clue1_codebook.txt");
+    string s = file;
+    int i, j, k, l, qr;
+    for(qr = 0; qr < file.size(); qr++){
+        if(s[qr] == '\n'){
+            break;
+        }
+    }int enters = 0;
+    for(i = qr + 1; i < file.size(); i++){
+        if(s[i] == '\n'){
+            enters += 1;
+        }if(enters == 1){
+            break;
+        }
+    }char lastseen = '\n';
+    string first = "";
+    string second = "";
+    string message = "";
+    unordered_map<string, int> v;
+    for(j = i + 1; j < file.size(); j++){
+        if(s[j] == '\n'){
+            lastseen = '\n';
+            v.emplace(second, stoi(first));
+            first = "";
+            second = "";
+            if(j + 1 < file.size()){
+                if(s[j + 1] == '#'){
+                    break;
+                }
+            }
+        }else if(s[j] == ' '){
+            lastseen = ' ';
+        }else if(lastseen == '\n'){
+            first += s[j];
+        }else if(lastseen == ' '){
+            second += s[j];
+        }
+    }for(k = j + 1; k < file.size(); k++){
+        if(s[k] == '\n'){
+            break;
+        }
+    }
+    for( l = k + 1; l < s.size(); l++){
+        if(s[l] != '\n' && s[l] != ' '){
+            message += s[l];
+        }else if(s[l] == '\n'){
+            continue;
+        }else if(s[l] == ' '){
+            break;
+        }
+    }
+    string temp = "";
+    string output = "";
+    for(int y = 0; y < message.size(); y++){
+        temp += message[y];
+        if(v.find(temp) != v.end()){
+            output += char(v[temp]);
+            temp = "";
+        }
+    }return output; 
+}
 
 string solveStep4()  { /* s4_queue.txt           */ return ""; }
 string solveStep5()  { /* s5_freq.txt            */ return ""; }
