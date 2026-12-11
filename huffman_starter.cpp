@@ -73,7 +73,6 @@ string solveStep1()  { /* s1_text.txt            */
        
     }
     sort(nums.begin(),nums.end(),solving);
-    
 
     string ans="";
     for(auto p:nums){
