@@ -16,9 +16,9 @@ typedef long long ll;
 
 // ---------------------------------------------------------------- given ----
 // Stage key: run this on your answer and show the number to your teacher.
-const ll MOD = 1000000007LL;
-ll checksum(const string& s) {
-    ll h = 0;
+const long long MOD = 1000000007LL;
+long long checksum(const string& s) {
+    long long h = 0;
     for (unsigned char b : s) h = (h * 131 + b) % MOD;
     return h;
 }
@@ -202,7 +202,96 @@ string solveStep3()  {
 }
 
 string solveStep4()  { /* s4_queue.txt           */ return ""; }
-string solveStep5()  { /* s5_freq.txt            */ return ""; }
+
+struct Node {
+    long long freq;
+    int id;
+    int ascii;
+    Node* left = nullptr;
+    Node* right = nullptr;
+
+    bool operator<(const Node& other) const {
+        if (freq != other.freq) return freq < other.freq;
+        return id < other.id;
+    }
+};
+
+struct NodePtrLess {
+    bool operator()(const Node* a, const Node* b) const {
+        return *a < *b;
+    }
+};
+
+void collectCodes(Node* node, string path, map<int, string>& codes) {
+    if (!node) return;
+    if (node->ascii != -1) {
+        codes[node->ascii] = path;
+        return;
+    }
+    collectCodes(node->left, path + "0", codes);
+    collectCodes(node->right, path + "1", codes);
+}
+
+Node* buildTree(const map<int, long long>& freqs, int& internalCount) {
+    set<Node*, NodePtrLess> nodes;
+    int nextId = 0;
+    internalCount = 0;
+
+    for (auto [ascii, count] : freqs) {
+        nodes.insert(new Node{count, nextId++, ascii});
+    }
+
+    while (nodes.size() > 1) {
+        Node* left = *nodes.begin();
+        nodes.erase(nodes.begin());
+
+        Node* right = *nodes.begin();
+        nodes.erase(nodes.begin());
+
+        Node* parent = new Node{left->freq + right->freq, nextId++, -1, left, right};
+        nodes.insert(parent);
+        internalCount++;
+    }
+
+    return nodes.empty() ? nullptr : *nodes.begin();
+}
+
+string solveStep5()  { /* s5_freq.txt            */ 
+
+    istringstream in(readFile("s5_freq.txt"));
+    map<int, long long> freqs;
+    string line;
+
+    while (getline(in, line)) {
+        if (line.empty() || line[0] == '#') continue;
+        istringstream row(line);
+        int ascii;
+        long long count;
+        if (row >> ascii >> count) {
+            freqs[ascii] = count;
+        }
+    }
+
+    int internalNodes = 0;
+    Node* root = buildTree(freqs, internalNodes);
+
+    map<int, string> codes;
+    collectCodes(root, "", codes);
+
+    string ans = "";
+    long long totalBits = 0;
+    for (auto [ascii, code] : codes) {
+        ans += code;
+        totalBits += freqs[ascii] * code.size();
+    }
+
+    cerr << "f (102): " << codes[102] << " | space (32): " << codes[32]
+         << " | total bits: " << totalBits << " | internal: " << internalNodes << "\n";
+
+    return ans;
+}
+
+
 string solveStep6()  { /* clue2_frequency_scroll.txt (in clue2.zip) */ return ""; }
 string solveStep7()  { /* s7_freq.txt            */ return ""; }
 string solveStep8()  { /* clue3_tree_map.txt     (in clue3.zip) */ return ""; }
