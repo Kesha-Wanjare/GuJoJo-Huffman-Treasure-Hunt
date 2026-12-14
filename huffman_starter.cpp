@@ -202,94 +202,69 @@ string solveStep3()  {
 }
 
 string solveStep4()  { /* s4_queue.txt           */ return ""; }
-
 struct Node {
-    long long freq;
-    int id;
-    int ascii;
+    int ascii = -1;
+    ll freq = 0;
+    int id = 0;
     Node* left = nullptr;
     Node* right = nullptr;
-
-    bool operator<(const Node& other) const {
-        if (freq != other.freq) return freq < other.freq;
-        return id < other.id;
-    }
 };
 
-struct NodePtrLess {
+struct CompareNode {
     bool operator()(const Node* a, const Node* b) const {
-        return *a < *b;
+        if (a->freq != b->freq) return a->freq > b->freq;
+        return a->id > b->id;
     }
 };
 
-void collectCodes(Node* node, string path, map<int, string>& codes) {
-    if (!node) return;
-    if (node->ascii != -1) {
-        codes[node->ascii] = path;
+void buildCodes(Node* curr, string path, map<int, string>& codes) {
+    if (!curr) return;
+    if (curr->ascii != -1) {
+        codes[curr->ascii] = path.empty() ? "0" : path;
         return;
     }
-    collectCodes(node->left, path + "0", codes);
-    collectCodes(node->right, path + "1", codes);
+    buildCodes(curr->left, path + "0", codes);
+    buildCodes(curr->right, path + "1", codes);
 }
 
-Node* buildTree(const map<int, long long>& freqs, int& internalCount) {
-    set<Node*, NodePtrLess> nodes;
-    int nextId = 0;
-    internalCount = 0;
+string solveStep5() /* s5_freq.txt            */ {
+    vector<string> parts = partsOf("s5_freq.txt");
+    istringstream in(parts[0]);
 
-    for (auto [ascii, count] : freqs) {
-        nodes.insert(new Node{count, nextId++, ascii});
+    map<int, ll> freqmap;
+    int asciival;
+    ll f;
+    while (in >> asciival >> f) {
+        freqmap[asciival] = f;
     }
 
-    while (nodes.size() > 1) {
-        Node* left = *nodes.begin();
-        nodes.erase(nodes.begin());
-
-        Node* right = *nodes.begin();
-        nodes.erase(nodes.begin());
-
-        Node* parent = new Node{left->freq + right->freq, nextId++, -1, left, right};
-        nodes.insert(parent);
-        internalCount++;
+    priority_queue<Node*, vector<Node*>, CompareNode> pq;
+    int nextid = 0;
+    for (auto const& [code, count] : freqmap) {
+        pq.push(new Node{code, count, nextid++});
     }
 
-    return nodes.empty() ? nullptr : *nodes.begin();
-}
+    while (pq.size() > 1) {
+        Node* left = pq.top();  pq.pop();
+        Node* right = pq.top(); pq.pop();
 
-string solveStep5()  { /* s5_freq.txt            */ 
-
-    istringstream in(readFile("s5_freq.txt"));
-    map<int, long long> freqs;
-    string line;
-
-    while (getline(in, line)) {
-        if (line.empty() || line[0] == '#') continue;
-        istringstream row(line);
-        int ascii;
-        long long count;
-        if (row >> ascii >> count) {
-            freqs[ascii] = count;
-        }
+        Node* parent = new Node{-1, left->freq + right->freq, nextid++, left, right};
+        pq.push(parent);
     }
 
-    int internalNodes = 0;
-    Node* root = buildTree(freqs, internalNodes);
-
+    Node* root = pq.top();
     map<int, string> codes;
-    collectCodes(root, "", codes);
+    buildCodes(root, "", codes);
 
-    string ans = "";
-    long long totalBits = 0;
-    for (auto [ascii, code] : codes) {
-        ans += code;
-        totalBits += freqs[ascii] * code.size();
+    string answer = "";
+    for (auto const& [code, huffcode] : codes) {
+        answer += huffcode;
     }
 
-    cerr << "f (102): " << codes[102] << " | space (32): " << codes[32]
-         << " | total bits: " << totalBits << " | internal: " << internalNodes << "\n";
-
-    return ans;
+    return answer;
 }
+
+
 
 
 string solveStep6()  { /* clue2_frequency_scroll.txt (in clue2.zip) */ return ""; }
