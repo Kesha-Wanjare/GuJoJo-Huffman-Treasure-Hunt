@@ -268,8 +268,95 @@ string solveStep5() /* s5_freq.txt            */ {
 
 
 string solveStep6()  { /* clue2_frequency_scroll.txt (in clue2.zip) */ return ""; }
-string solveStep7()  { /* s7_freq.txt            */ return ""; }
-string solveStep8()  { /* clue3_tree_map.txt     (in clue3.zip) */ return ""; }
+Node* buildHuffmanTree(const string& freqText) {
+    istringstream in(freqText);
+    map<int, ll> freqmap;
+    int asciival;
+    ll f;
+    while (in >> asciival >> f) {
+        freqmap[asciival] = f;
+    }
+
+    priority_queue<Node*, vector<Node*>, CompareNode> pq;
+    int nextid = 0;
+    for (auto const& [code, count] : freqmap) {
+        pq.push(new Node{code, count, nextid++});
+    }
+
+    while (pq.size() > 1) {
+        Node* left = pq.top();
+        pq.pop();
+        Node* right = pq.top();
+        pq.pop();
+        Node* parent = new Node{-1, left->freq + right->freq, nextid++, left, right};
+        pq.push(parent);
+    }
+    return pq.empty() ? nullptr : pq.top();
+}
+
+string serializeTree(Node* curr) {
+    if (!curr) return "";
+    if (curr->ascii != -1) {
+        return "1" + bitset<8>(curr->ascii).to_string();
+    }
+    return "0" + serializeTree(curr->left) + serializeTree(curr->right);
+}
+
+string solveStep7()  { 
+    
+     vector<string> parts = partsOf("s7_freq.txt");
+    Node* root = buildHuffmanTree(parts[0]);
+    return serializeTree(root); }
+   
+Node* deserializeTree(const string& treeBits, int& pos) {
+    if (pos >= (int)treeBits.size()) return nullptr;
+
+    if (treeBits[pos] == '1') {
+        pos++;
+        string byteStr = treeBits.substr(pos, 8);
+        pos += 8;
+        int asciiVal = stoi(byteStr, nullptr, 2);
+        return new Node{asciiVal, 0, 0, nullptr, nullptr};
+    } else {
+        pos++;
+        Node* left = deserializeTree(treeBits, pos);
+        Node* right = deserializeTree(treeBits, pos);
+        return new Node{-1, 0, 0, left, right};
+    }
+}
+
+string decodeWithTree(Node* root, const string& msgBits, int maxChars = -1) {
+    if (!root) return "";
+    string output = "";
+    Node* curr = root;
+
+    for (char b : msgBits) {
+        if (maxChars != -1 && (int)output.size() == maxChars) break;
+
+        if (b == '0') curr = curr->left;
+        else if (b == '1') curr = curr->right;
+
+        if (curr && curr->ascii != -1) {
+            output += static_cast<char>(curr->ascii);
+            curr = root;
+        }
+    }
+    return output;
+}
+
+string solveStep8() {
+    vector<string> parts = partsOf("/home/imelda/Desktop/imelda/GuJoJo-Huffman-Treasure-Hunt/clue3/clue3_tree_map.txt");
+    string treeBits = onlyBits(parts[0]);
+    int numChars = stoi(parts[1]);
+    string msgBits = onlyBits(parts[2]);
+
+    int pos = 0;
+    Node* root = deserializeTree(treeBits, pos);
+    return decodeWithTree(root, msgBits, numChars);
+}
+
+
+
 string solveStep9()  { /* s9_bits.txt            */ return ""; }
 string solveStep10() { /* clue4_sealed_box.huff  (in clue4.zip) */ return ""; }
 string solveStep11() { /* clue5_last_lock.huff   (in clue5.zip) */ return ""; }
