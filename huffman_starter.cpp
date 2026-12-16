@@ -16,9 +16,9 @@ typedef long long ll;
 
 // ---------------------------------------------------------------- given ----
 // Stage key: run this on your answer and show the number to your teacher.
-const ll MOD = 1000000007LL;
-ll checksum(const string& s) {
-    ll h = 0;
+const long long MOD = 1000000007LL;
+long long checksum(const string& s) {
+    long long h = 0;
     for (unsigned char b : s) h = (h * 131 + b) % MOD;
     return h;
 }
@@ -54,8 +54,33 @@ string onlyBits(const string& s) { string b; for (char c : s) if (c == '0' || c 
 // (see "Your answer" in the handout). Reuse your earlier helpers - later steps
 // are built from earlier ones. Be ready to explain WHY you chose each structure.
 
-string solveStep1()  {
-     /* s1_text.txt            */ return ""; }
+
+bool solving(pair<int, char>a,pair<int,char>b){
+    if(a.first==b.first){
+        return a.second<b.second;
+    }
+    return a.first>b.first;
+}
+string solveStep1()  { /* s1_text.txt            */ 
+
+    string line=readFile( "s1_text.txt");
+    map<char,int> m;
+    for(char c:line){
+        m[c]++;
+    }
+    vector<pair<int,char>>nums;
+    for (auto x : m){
+        nums.emplace_back(x.second,x.first);
+       
+    }
+    sort(nums.begin(),nums.end(),solving);
+
+    string ans="";
+    for(auto p:nums){
+        ans=ans+p.second;
+    }
+   return ans; 
+}
 
 
 string solveStep2()  {
@@ -175,40 +200,154 @@ string solveStep3()  {
         }
     }return output; 
 }
-string solveStep4()  { 
-    priority_queue<pair<int, string>, vector<pair<int, string>>, greater<pair<int, string>>> min_child;
-    string s = readFile("s4_queue.txt");
-    int i, j;
-    for(i = 0; i < s.size(); i++){
+
+string solveStep4()  { /* s4_queue.txt           */ return ""; }
+struct Node {
+    int ascii = -1;
+    ll freq = 0;
+    int id = 0;
+    Node* left = nullptr;
+    Node* right = nullptr;
+};
+
+struct CompareNode {
+    bool operator()(const Node* a, const Node* b) const {
+        if (a->freq != b->freq) return a->freq > b->freq;
+        return a->id > b->id;
+    }
+};
+
+void buildCodes(Node* curr, string path, map<int, string>& codes) {
+    if (!curr) return;
+    if (curr->ascii != -1) {
+        codes[curr->ascii] = path.empty() ? "0" : path;
+        return;
+    }
+    buildCodes(curr->left, path + "0", codes);
+    buildCodes(curr->right, path + "1", codes);
+}
+
+string solveStep5() /* s5_freq.txt            */ {
+    vector<string> parts = partsOf("s5_freq.txt");
+    istringstream in(parts[0]);
+
+    map<int, ll> freqmap;
+    int asciival;
+    ll f;
+    while (in >> asciival >> f) {
+        freqmap[asciival] = f;
+    }
+
+    priority_queue<Node*, vector<Node*>, CompareNode> pq;
+    int nextid = 0;
+    for (auto const& [code, count] : freqmap) {
+        pq.push(new Node{code, count, nextid++});
+    }
+
+    while (pq.size() > 1) {
+        Node* left = pq.top();  pq.pop();
+        Node* right = pq.top(); pq.pop();
+
+        Node* parent = new Node{-1, left->freq + right->freq, nextid++, left, right};
+        pq.push(parent);
+    }
+
+    Node* root = pq.top();
+    map<int, string> codes;
+    buildCodes(root, "", codes);
+
+    string answer = "";
+    for (auto const& [code, huffcode] : codes) {
+        answer += huffcode;
+    }
+
+    return answer;
+}
+
+
+
+
+string solveStep6()  { 
+    string s = readFile("/home/kesha/Desktop/kesha/GuJoJo-Huffman-Treasure-Hunt/clue2/clue2_frequency_scroll.txt");
+    int enters = 0;
+    int i = 0, j, k, l;
+    while(enters < 2){
         if(s[i] == '\n'){
+            enters += 1;
+        }i += 1;
+    }vector<pair<int, int>> vec;
+    char lastseen = '\n';
+    string code = "", frequency = "";
+    for(j = i; j < s.size(); j++){
+        if(s[j] == ' '){
+            lastseen = ' ';
+        }else if(s[j] == '\n'){
+            vec.emplace_back(stoi(frequency), stoi(code));
+            code = "";
+            frequency = "";
+            lastseen = '\n';
+        }else if(s[j] == '#'){
             break;
-        }
-    }char lastsaw = '\n';
-    string first =  "", second = "";
-    for(int j = i + 1; j < s.size(); j++){
-        if(s[j] == '\n'){
-            lastsaw = '\n';
-            min_child.push({stoi(first), second});
-            first = "";
-            second = "";
-        }else if(s[j] == ' '){
-            lastsaw = ' ';
         }else{
-            if(lastsaw == ' '){
-                second += s[j];
+            if(lastseen == ' '){
+                frequency += s[j];
             }else{
-                first += s[j];
+                code += s[j];
             }
         }
+    }k = j;
+    while(enters < 3 && k < s.size()){
+        if(s[k] == '\n'){
+            enters += 1;
+        }k += 1;
     }string message = "";
-    while(!min_child.empty()){
-        message += min_child.top().second;
-        min_child.pop();
-    }return message;
-}
-string solveStep5()  { return ""; }
-string solveStep6()  { 
-    return "";
+    for(l = k; l < s.size(); l++){
+        if(s[l] != ' '){
+            if(s[l] == '\n'){
+                continue;
+            }else{
+                message += s[l];
+            }
+        }else{
+            break;
+        }
+    }sort(vec.begin(), vec.end());
+    priority_queue<Node*, vector<Node*>, CompareNode> pq;
+    int nextid = 0;
+
+    for (j = 0; j < vec.size(); j++) {
+        int f = vec[j].first;
+        int asciival = vec[j].second;
+        pq.push(new Node{asciival, (ll)f, nextid++});
+    }
+
+    while (pq.size() > 1) {
+        Node* left = pq.top(); 
+        pq.pop();
+        Node* right = pq.top(); 
+        pq.pop();
+        Node* parent = new Node{-1, left->freq + right->freq, nextid++, left, right};
+        pq.push(parent);
+    }
+
+    Node* root = pq.top();
+    map<int, string> codes;
+    buildCodes(root, "", codes);
+
+    unordered_map<string, int> umap;
+    for (auto it = codes.begin(); it != codes.end(); it++) {
+        int asciival = it->first;
+        string huffcode = it->second;
+        umap[huffcode] = asciival;
+    }string temp = "";
+    string output = "";
+    for(int nah = 0; nah < message.size(); nah++){
+        temp += message[nah];
+        if(umap.find(temp) != umap.end()){
+            output += char(umap[temp]);
+            temp = "";
+        }
+    }return output;
 }
 string solveStep7()  { /* s7_freq.txt            */ return ""; }
 string solveStep8()  { /* clue3_tree_map.txt     (in clue3.zip) */ return ""; }
